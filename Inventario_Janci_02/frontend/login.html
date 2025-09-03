@@ -1,0 +1,482 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión - JANCI SERVICIOS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .loader.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      position: relative;
+    }
+
+    .double-bounce1, .double-bounce2 {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background-color: #667eea;
+      opacity: 0.6;
+      position: absolute;
+      top: 0;
+      left: 0;
+      animation: sk-bounce 2.0s infinite ease-in-out;
+    }
+
+    .double-bounce2 {
+      animation-delay: -1.0s;
+    }
+
+    @keyframes sk-bounce {
+      0%, 100% { 
+        transform: scale(0.0);
+      } 50% { 
+        transform: scale(1.0);
+      }
+    }
+
+    /* Navigation */
+    .nav-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 0;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo-section h2 {
+      color: #333;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .menu {
+      display: flex;
+      list-style: none;
+      gap: 30px;
+      margin: 0;
+    }
+
+    .menu a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu a:hover {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .menu a.active {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+    }
+
+    /* Mobile menu */
+    .mobile-toggle {
+      display: none;
+      font-size: 1.5rem;
+      color: #333;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    .main-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 100px);
+      padding: 40px 20px;
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      max-width: 900px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 500px;
+    }
+
+    .login-form-section {
+      padding: 50px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .welcome-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 50px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .login-form-section h2 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 2rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group input::placeholder {
+      color: #6c757d;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .welcome-section h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .welcome-section p {
+      margin-bottom: 30px;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    .welcome-links {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .welcome-links a {
+      color: white;
+      text-decoration: none;
+      padding: 12px 30px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 25px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .welcome-links a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .menu {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: block;
+      }
+
+      .nav-menu {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .logo-section h2 {
+        font-size: 1.2rem;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+      }
+
+      .login-container {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+      }
+
+      .welcome-section {
+        order: -1;
+        padding: 30px 20px;
+      }
+
+      .login-form-section {
+        padding: 30px 20px;
+      }
+
+      .login-form-section h2 {
+        font-size: 1.5rem;
+      }
+
+      .welcome-section h3 {
+        font-size: 1.4rem;
+      }
+
+      .welcome-links {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 20px 10px;
+      }
+
+      .login-container {
+        margin: 0 10px;
+      }
+
+      .logo-section {
+        gap: 10px;
+      }
+
+      .logo-section h2 {
+        font-size: 1rem;
+      }
+
+      .container {
+        padding: 0 15px;
+      }
+    }
+
+    /* Animations */
+    .login-container {
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Sistema de inventario theme */
+    .inventory-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .form-group i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6c757d;
+      transition: color 0.3s ease;
+    }
+
+    .form-group input:focus + i {
+      color: #667eea;
+    }
+  </style>
+</head>
+<body>
+  <div class="loader">
+    <div class="spinner">
+      <div class="double-bounce1"></div>
+      <div class="double-bounce2"></div>
+    </div>
+  </div>
+
+  <div class="nav-container">
+    <nav class="simple-bar top-bar">
+      <div class="container">
+        <div class="nav-menu">
+          <div class="logo-section">
+            <a href="index.html">
+              <img class="logo logo-dark" alt="Logo" src="img/logoJanci.jpg">
+            </a>
+            <h2>JANCI SERVICIOS</h2>
+          </div>
+        
+          <div class="menu-section">
+            <ul class="menu">
+              <li><a href="index.html" target="_self"><i class="fas fa-home"></i> Inicio</a></li>
+              <li><a href="login.html" target="_self" class="active"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</a></li>
+              <li><a href="register.html" target="_self"><i class="fas fa-user-plus"></i> Registrarse</a></li>
+            </ul>
+          </div>
+          
+          <div class="mobile-toggle">
+            <i class="fas fa-bars"></i>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div class="login-container">
+      <div class="inventory-badge">
+        <i class="fas fa-boxes"></i> Sistema de Inventario
+      </div>
+      
+      <div class="login-form-section">
+        <h2><i class="fas fa-user-circle"></i> Iniciar Sesión</h2>
+        <form id="loginForm">
+          <div class="form-group">
+            <input type="email" id="loginEmail" name="email" placeholder="Correo electrónico" required>
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="form-group">
+            <input type="password" id="loginPassword" name="password" placeholder="Contraseña" required>
+            <i class="fas fa-lock"></i>
+          </div>
+          <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt"></i> Ingresar al Sistema
+          </button>
+        </form>
+      </div>
+
+      <div class="welcome-section">
+        <h3>¡Bienvenido de nuevo!</h3>
+        <p>Accede a tu sistema de inventario JANCI SERVICIOS. Gestiona tu inventario de manera eficiente y profesional.</p>
+        <div class="welcome-links">
+          <a href="register.html"><i class="fas fa-user-plus"></i> Registrarse</a>
+          <a href="index.html"><i class="fas fa-home"></i> Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Solo cargar una vez el script -->
+  <script src="./js/client.js"></script>
+</body>
+</html>

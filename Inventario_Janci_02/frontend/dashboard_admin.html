@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Administrador - JANCI SERVICIOS</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .sidebar.collapsed {
+      width: 70px;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .sidebar-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar.collapsed .sidebar-title {
+      opacity: 0;
+    }
+
+    .sidebar-toggle {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+      margin-left: auto;
+    }
+
+    .sidebar-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-menu {
+      padding: 20px 0;
+    }
+
+    .menu-section {
+      margin-bottom: 30px;
+    }
+
+    .menu-section-title {
+      padding: 0 20px 10px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      opacity: 0.7;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar.collapsed .menu-section-title {
+      opacity: 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      padding-left: 25px;
+    }
+
+    .menu-item.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border-right: 3px solid #ffd700;
+    }
+
+    .menu-item i {
+      width: 20px;
+      margin-right: 15px;
+      text-align: center;
+    }
+
+    .menu-item-text {
+      transition: opacity 0.3s ease;
+    }
+
+    .sidebar.collapsed .menu-item-text {
+      opacity: 0;
+    }
+
+    /* Main Content */
+    .main-content {
+      margin-left: 280px;
+      flex: 1;
+      transition: margin-left 0.3s ease;
+    }
+
+    .sidebar.collapsed + .main-content {
+      margin-left: 70px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      background: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .user-role {
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    .status-badge {
+      background: #ffd700;
+      color: #333;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Dashboard Content */
+    .dashboard-content {
+      padding: 30px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-color);
+    }
+
+    .stat-card.orders {
+      --card-color: #3498db;
+    }
+
+    .stat-card.received {
+      --card-color: #2ecc71;
+    }
+
+    .stat-card.returns {
+      --card-color: #f39c12;
+    }
+
+    .stat-card.sales {
+      --card-color: #9b59b6;
+    }
+
+    .stat-card.providers {
+      --card-color: #e67e22;
+    }
+
+    .stat-card.products {
+      --card-color: #e74c3c;
+    }
+
+    .stat-card.users {
+      --card-color: #34495e;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+      background: var(--card-color);
+    }
+
+    .stat-number {
+      background: var(--card-color);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .stat-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .stat-description {
+      color: #666;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .stat-actions {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary {
+      background: var(--card-color);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #666;
+      border: 1px solid #e9ecef;
+    }
+
+    .stat-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      margin-top: 30px;
+    }
+
+    .quick-actions h3 {
+      margin-bottom: 20px;
+      color: #333;
+      font-weight: 700;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 20px;
+      background: #f8f9fa;
+      border: none;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      background: #e9ecef;
+      transform: translateY(-2px);
+    }
+
+    .action-btn i {
+      width: 35px;
+      height: 35px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .action-btn.add-product i { background: #3498db; }
+    .action-btn.new-order i { background: #2ecc71; }
+    .action-btn.inventory i { background: #f39c12; }
+    .action-btn.reports i { background: #9b59b6; }
+    .action-btn.settings i { background: #34495e; }
+    .action-btn.users i { background: #e74c3c; }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .mobile-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+      }
+
+      .mobile-overlay.active {
+        display: block;
+      }
+
+      .top-bar {
+        padding: 15px 20px;
+      }
+
+      .page-title {
+        font-size: 1.4rem;
+      }
+
+      .dashboard-content {
+        padding: 20px 15px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .user-details {
+        display: none;
+      }
+    }
+
+    /* Mobile menu button */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #333;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: block;
+      }
+    }
+
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid var(--card-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Hover effects */
+    .stat-card:hover .stat-icon {
+      transform: scale(1.1);
+      transition: transform 0.3s ease;
+    }
+
+    .menu-item:hover i {
+      transform: scale(1.2);
+      transition: transform 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="img/logoJanci.jpg" alt="Logo" class="sidebar-logo">
+      <span class="sidebar-title">JANCI-INVENTARIOS</span>
+      <button class="sidebar-toggle" id="sidebarToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-menu">
+      <div class="menu-section">
+        <div class="menu-section-title">Principal</div>
+        <a href="#" class="menu-item active">
+          <i class="fas fa-tachometer-alt"></i>
+          <span class="menu-item-text">Dashboard</span>
+        </a>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-section-title">Gestión</div>
+        <a href="#" class="menu-item">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="menu-item-text">Compras</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-truck"></i>
+          <span class="menu-item-text">Recibidos</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-undo"></i>
+          <span class="menu-item-text">Devoluciones</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-boxes"></i>
+          <span class="menu-item-text">Stocks</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-cash-register"></i>
+          <span class="menu-item-text">Ventas</span>
+        </a>
+      </div>
+
+      <div class="menu-section">
+        <div class="menu-section-title">Mantenimiento</div>
+        <a href="#" class="menu-item">
+          <i class="fas fa-industry"></i>
+          <span class="menu-item-text">Proveedores</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-cube"></i>
+          <span class="menu-item-text">Productos</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-users"></i>
+          <span class="menu-item-text">Usuarios</span>
+        </a>
+        <a href="#" class="menu-item">
+          <i class="fas fa-cog"></i>
+          <span class="menu-item-text">Configuración</span>
+        </a>
+        <a href="#" class="menu-item" onclick="logout()">Cerrar Sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title">Sistema web de inventarios</h1>
+      </div>
+      
+      <div class="user-info">
+        <div class="status-badge">
+          <i class="fas fa-circle" style="color: #2ecc71; margin-right: 5px;"></i>
+          Tarea Completa
+        </div>
+        <div class="user-avatar">A</div>
+        <div class="user-details">
+          <div class="user-name">Administrador</div>
+          <div class="user-role">Acceso completo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <!-- Órdenes de Compra -->
+        <div class="stat-card orders">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-file-invoice"></i>
+            </div>
+            <div class="stat-number">3</div>
+          </div>
+          <div class="stat-title">Órdenes de Compra</div>
+          <div class="stat-description">Gestiona las órdenes de compra pendientes y completadas</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-plus"></i> Nueva Orden
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-eye"></i> Ver Todas
+            </a>
+          </div>
+        </div>
+
+        <!-- Compras Recibidas -->
+        <div class="stat-card received">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-number">2</div>
+          </div>
+          <div class="stat-title">Compras Recibidas</div>
+          <div class="stat-description">Productos recibidos y verificados en almacén</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-clipboard-check"></i> Verificar
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-list"></i> Historial
+            </a>
+          </div>
+        </div>
+
+        <!-- Devoluciones -->
+        <div class="stat-card returns">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-undo"></i>
+            </div>
+            <div class="stat-number">1</div>
+          </div>
+          <div class="stat-title">Devoluciones</div>
+          <div class="stat-description">Productos devueltos por clientes o proveedores</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-plus"></i> Nueva
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-chart-line"></i> Reportes
+            </a>
+          </div>
+        </div>
+
+        <!-- Ventas -->
+        <div class="stat-card sales">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-number">1</div>
+          </div>
+          <div class="stat-title">Ventas</div>
+          <div class="stat-description">Registro y seguimiento de todas las ventas realizadas</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-plus"></i> Nueva Venta
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-analytics"></i> Análisis
+            </a>
+          </div>
+        </div>
+
+        <!-- Proveedores -->
+        <div class="stat-card providers">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-industry"></i>
+            </div>
+            <div class="stat-number">1</div>
+          </div>
+          <div class="stat-title">Proveedores</div>
+          <div class="stat-description">Gestión completa de proveedores y contactos</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-plus"></i> Agregar
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-address-book"></i> Directorio
+            </a>
+          </div>
+        </div>
+
+        <!-- Productos -->
+        <div class="stat-card products">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-cube"></i>
+            </div>
+            <div class="stat-number">2</div>
+          </div>
+          <div class="stat-title">Productos</div>
+          <div class="stat-description">Catálogo completo de productos en inventario</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-plus"></i> Nuevo
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-barcode"></i> Catálogo
+            </a>
+          </div>
+        </div>
+
+        <!-- Usuarios -->
+        <div class="stat-card users">
+          <div class="stat-header">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number">1</div>
+          </div>
+          <div class="stat-title">Usuarios</div>
+          <div class="stat-description">Gestión de usuarios y permisos del sistema</div>
+          <div class="stat-actions">
+            <a href="#" class="stat-btn btn-primary">
+              <i class="fas fa-user-plus"></i> Agregar
+            </a>
+            <a href="#" class="stat-btn btn-secondary">
+              <i class="fas fa-user-cog"></i> Permisos
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3><i class="fas fa-bolt"></i> Acciones Rápidas</h3>
+        <div class="actions-grid">
+          <a href="#" class="action-btn add-product">
+            <i class="fas fa-plus"></i>
+            <span>Agregar Producto</span>
+          </a>
+          <a href="#" class="action-btn new-order">
+            <i class="fas fa-shopping-cart"></i>
+            <span>Nueva Orden</span>
+          </a>
+          <a href="#" class="action-btn inventory">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Revisar Inventario</span>
+          </a>
+          <a href="#" class="action-btn reports">
+            <i class="fas fa-chart-bar"></i>
+            <span>Generar Reporte</span>
+          </a>
+          <a href="#" class="action-btn settings">
+            <i class="fas fa-cog"></i>
+            <span>Configuraciones</span>
+          </a>
+          <a href="#" class="action-btn users">
+            <i class="fas fa-users-cog"></i>
+            <span>Gestión Usuarios</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileOverlay = document.getElementById('mobileOverlay');
+
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('collapsed');
+    });
+
+    // Mobile menu
+    mobileMenuBtn.addEventListener('click', () => {
+      sidebar.classList.add('mobile-open');
+      mobileOverlay.classList.add('active');
+    });
+
+    mobileOverlay.addEventListener('click', () => {
+      sidebar.classList.remove('mobile-open');
+      mobileOverlay.classList.remove('active');
+    });
+
+    // Menu item activation
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Remove active class from all items
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        
+        // Add active class to clicked item
+        item.classList.add('active');
+        
+        // Close mobile menu if open
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove('mobile-open');
+          mobileOverlay.classList.remove('active');
+        }
+      });
+    });
+
+    // Simulate loading for stat cards
+    document.querySelectorAll('.stat-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<div class="loading"></div>';
+        
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+          alert('Función en desarrollo - Próximamente disponible');
+        }, 1500);
+      });
+    });
+
+    // Action buttons
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        const actionName = btn.querySelector('span').textContent;
+        alert(`Función "${actionName}" en desarrollo - Próximamente disponible`);
+      });
+    });
+
+    // Real-time updates simulation
+    function updateStats() {
+      const statNumbers = document.querySelectorAll('.stat-number');
+      
+      statNumbers.forEach(stat => {
+        const currentNumber = parseInt(stat.textContent);
+        // Simulate random changes occasionally
+        if (Math.random() < 0.1) {
+          const change = Math.random() > 0.5 ? 1 : -1;
+          const newNumber = Math.max(0, currentNumber + change);
+          stat.textContent = newNumber;
+          
+          // Add pulse effect
+          stat.style.animation = 'pulse 0.5s ease-in-out';
+          setTimeout(() => {
+            stat.style.animation = '';
+          }, 500);
+        }
+      });
+    }
+
+    // Update stats every 30 seconds
+    setInterval(updateStats, 30000);
+
+    // Add CSS animation for pulse
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Welcome message
+    setTimeout(() => {
+      const userName = 'Administrador';
+      console.log(`¡Bienvenido al Dashboard, ${userName}!`);
+    }, 1000);
+    // Logout function
+     function logout() {
+            window.location.href = 'index.html';
+        }
+  </script>
+</body>
+</html>
